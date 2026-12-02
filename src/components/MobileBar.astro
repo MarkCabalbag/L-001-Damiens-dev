@@ -1,0 +1,32 @@
+---
+import Icon from './ui/Icon.astro';
+import { business } from '../config/client';
+const { hasForm = false } = Astro.props as { hasForm?: boolean };
+---
+<div class="mobile-bar" id="mobile-bar">
+  <a class="btn btn-primary" href={`tel:${business.phone.tel}`}><Icon name="phone" />Call now</a>
+  <a class="btn btn-secondary" href={hasForm ? "#quote" : "/contact/#quote"}>Request a quote</a>
+</div>
+
+<style>
+  .mobile-bar { display: none; }
+  @media (max-width: 767px) {
+    .mobile-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); position: fixed; inset: auto 0 0 0; z-index: 90;
+      padding: var(--s-2) var(--s-3) calc(var(--s-2) + env(safe-area-inset-bottom));
+      background: var(--color-bg-alt); border-top: 1px solid var(--border-on-alt);
+      transition: transform var(--dur-base) var(--ease-out);
+    }
+    .mobile-bar.is-hidden { transform: translateY(110%); }
+    .mobile-bar .btn { min-height: 48px; padding-inline: var(--s-3); }
+    .mobile-bar .btn-secondary { color: var(--on-alt); }
+  }
+</style>
+
+<script>
+  const bar = document.getElementById('mobile-bar');
+  const form = document.getElementById('quote');
+  if (bar && form) {
+    new IntersectionObserver(([e]) => bar.classList.toggle('is-hidden', e.isIntersecting), { threshold: 0.15 }).observe(form);
+  }
+</script>

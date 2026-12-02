@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo-reversed.png';
+import Icon from './ui/Icon.astro';
+import { business, hours, afterHoursNote, services } from '../config/client';
+import { studio } from '../config/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer on-alt">
+  <div class="wrap grid">
+    <div class="col brand-col">
+      <Image src={logo} alt={business.name} width={254} height={64} loading="lazy" class="logo" />
+      <p class="blurb">Locally operated, family-owned plumbers for homes and businesses across Brisbane and Moreton Bay.</p>
+      <p class="member">Member of the {business.member}.</p>
+      {business.licensedInsured && <p class="member">Licensed and insured.</p>}
+      {business.licenceNumber && <p class="member">Licence {business.licenceNumber}</p>}
+      {business.abn && <p class="member">ABN {business.abn}</p>}
+    </div>
+    <div class="col">
+      <h2>Services</h2>
+      <ul>
+        {services.map((s) => (<li><a href={`/services/${s.slug}/`}>{s.name}</a></li>))}
+      </ul>
+    </div>
+    <div class="col">
+      <h2>Contact</h2>
+      <ul class="contact">
+        <li><Icon name="phone" /><a class="tnum" href={`tel:${business.phone.tel}`}>{business.phone.display}</a></li>
+        <li><Icon name="phone" /><a class="tnum" href={`tel:${business.phoneOther.tel}`}>{business.phoneOther.display}</a></li>
+        <li><Icon name="mail" /><a href={`mailto:${business.email}`}>{business.email}</a></li>
+        <li><Icon name="pin" /><span>{business.locality} {business.region} {business.postcode}</span></li>
+        <li><Icon name="facebook" /><a href={business.social.facebook} rel="noopener">Facebook</a></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h2>Hours</h2>
+      <dl class="hours tnum">
+        {hours.map((h) => (<><dt>{h.days}</dt><dd>{h.time}</dd></>))}
+      </dl>
+      <p class="after">{afterHoursNote}</p>
+      <p class="areas">Areas: {business.areaServed.join(' and ')}.</p>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p>&copy; {year} {business.name}. <a href="/privacy/">Privacy</a></p>
+    <p>Website by {studio}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-top: var(--s-24); }
+  .grid { display: grid; grid-template-columns: 0.9fr 1fr 1.7fr 1.25fr; gap: var(--s-8) var(--s-12); }
+  .logo { width: 220px; height: auto; margin-bottom: var(--s-6); }
+  .blurb { color: var(--on-alt-muted); }
+  .member { color: var(--on-alt-muted); margin-bottom: var(--s-2); font-size: var(--step--1); }
+  h2 { font-size: var(--step-1); letter-spacing: 0.02em; margin-bottom: var(--s-6); border-top: var(--rule) solid var(--color-brand); padding-top: var(--s-4); }
+  li { margin-bottom: var(--s-3); }
+  .col a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--dur-base) var(--ease-out); }
+  .col a:hover { background-size: 100% 1px; }
+  .contact li { display: flex; gap: var(--s-3); align-items: flex-start; }
+  .contact li a, .contact li span { overflow-wrap: break-word; min-width: 0; }
+  .contact svg { margin-top: 4px; flex: none; color: var(--color-brand); }
+  .hours { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-6); margin: 0; }
+  .hours dt { color: var(--on-alt-muted); white-space: nowrap; }
+  .hours dd { margin: 0; white-space: nowrap; }
+  .after, .areas { margin-top: var(--s-4); color: var(--on-alt-muted); font-size: var(--step--1); }
+  .legal { display: flex; justify-content: space-between; gap: var(--s-6); flex-wrap: wrap; margin-top: var(--s-16); padding-block: var(--s-6); border-top: 1px solid var(--border-on-alt); color: var(--on-alt-muted); font-size: var(--step--1); }
+  .legal p { margin: 0; }
+  .legal a { text-decoration: underline; }
+  @media (max-width: 1023px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 639px) { .contact li { font-size: var(--step--1); } .grid { grid-template-columns: 1fr; gap: var(--s-12); } .site-footer { padding-bottom: 72px; } }
+</style>

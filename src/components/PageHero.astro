@@ -1,0 +1,36 @@
+---
+import Button from './ui/Button.astro';
+import { business } from '../config/client';
+const { h1, lede, crumbs = [], actions = true } = Astro.props as { h1: string; lede?: string; crumbs?: { label: string; href?: string }[]; actions?: boolean };
+---
+<section class="page-hero on-alt">
+  <div class="wrap">
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          {crumbs.map((c) => (<li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>))}
+        </ol>
+      </nav>
+    )}
+    <h1>{h1}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    {actions && (
+      <div class="ctas">
+        <Button href={`tel:${business.phone.tel}`} icon="phone">Call {business.phone.display}</Button>
+        <Button href="#quote" variant="secondary">Request a quote</Button>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .page-hero { padding-block: clamp(40px, 6vw, 88px) clamp(40px, 6vw, 96px); border-top: 1px solid var(--border-on-alt); }
+  h1 { font-size: var(--step-5); max-width: 18ch; margin-bottom: var(--s-6); }
+  .lede { color: var(--on-alt-muted); margin-bottom: var(--s-8); }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--s-4); }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: var(--s-2); font-size: var(--step--1); color: var(--on-alt-muted); margin-bottom: var(--s-6); }
+  .crumbs li + li::before { content: '/'; margin-right: var(--s-2); }
+  .crumbs a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 767px) { .ctas { display: grid; } }
+</style>

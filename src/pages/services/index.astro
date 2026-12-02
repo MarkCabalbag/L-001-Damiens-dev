@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServicesList from '../../components/sections/ServicesList.astro';
+import EnquiryForm from '../../components/sections/EnquiryForm.astro';
+import FinalCta from '../../components/sections/FinalCta.astro';
+---
+<BaseLayout
+  title="Plumbing Services in Brisbane and Moreton Bay"
+  description="Trenchless pipe repairs, drain cameras, leak detection, roof reports, commercial plumbing, blocked drains, backflow testing and hot water."
+  path="/services/"
+  hasForm
+>
+  <PageHero h1="Plumbing services in Brisbane and Moreton Bay" lede="Homes and businesses, from a leaking tap to a trade waste program." crumbs={[{ label: 'Services' }]} />
+  <ServicesList heading="All nine services" intro="Pick one to see what is involved." headingLevel={2} />
+  <EnquiryForm />
+  <FinalCta />
+</BaseLayout>

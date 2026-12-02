@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo-reversed.png';
+import Icon from './ui/Icon.astro';
+import { business, nav } from '../config/client';
+const current = Astro.url.pathname;
+---
+<div id="top-sentinel" aria-hidden="true"></div>
+<header class="site-header on-alt" id="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label={`${business.name}, home`}>
+      <Image src={logo} alt={business.name} width={254} height={64} loading="eager" densities={[1, 2]} />
+    </a>
+    <nav class="primary" aria-label="Main">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={current === n.href ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="actions">
+      <a class="btn btn-primary call" href={`tel:${business.phone.tel}`}>
+        <Icon name="phone" /><span class="call-text">{business.phone.display}</span><span class="sr-only">Call us</span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" id="menu-btn">
+        <Icon name="menu" size={26} /><span class="sr-only">Menu</span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav aria-label="Mobile">
+      <ul>
+        {nav.map((n) => (<li><a href={n.href}>{n.label}</a></li>))}
+      </ul>
+    </nav>
+    <div class="m-actions">
+      <a class="btn btn-primary" href={`tel:${business.phone.tel}`}><Icon name="phone" />Call {business.phone.display}</a>
+      <a class="btn btn-secondary" href="/contact/">Request a quote</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  #top-sentinel { position: absolute; top: 0; height: 1px; width: 1px; }
+  .site-header { position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border-on-alt); transition: box-shadow var(--dur-base) var(--ease-out); }
+  .site-header.is-small { box-shadow: var(--shadow-float); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-6); height: var(--header-h); transition: height var(--dur-base) var(--ease-out); }
+  .is-small .bar { height: 64px; }
+  .brand img { width: 200px; height: auto; transition: width var(--dur-base) var(--ease-out); }
+  .is-small .brand img { width: 176px; }
+  .primary ul { display: flex; gap: var(--s-8); }
+  .primary a { text-decoration: none; font-weight: 600; font-size: var(--step--1); letter-spacing: 0.06em; text-transform: uppercase; padding: var(--s-3) 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size var(--dur-base) var(--ease-out); }
+  .primary a:hover, .primary a[aria-current='page'] { background-size: 100% 2px; }
+  .actions { display: flex; align-items: center; gap: var(--s-3); }
+  .call { min-height: 48px; padding-inline: var(--s-6); }
+  .menu-btn { display: none; background: none; border: 2px solid var(--on-alt); color: var(--on-alt); width: 48px; height: 48px; align-items: center; justify-content: center; cursor: pointer; }
+  .mobile-menu { padding: var(--s-6) var(--gutter) var(--s-8); border-top: 1px solid var(--border-on-alt); max-height: calc(100dvh - var(--header-h)); overflow: auto; }
+  .mobile-menu ul { display: grid; }
+  .mobile-menu li a { display: block; padding: var(--s-4) 0; font-family: var(--font-heading); text-transform: uppercase; font-weight: 700; font-size: var(--step-3); text-decoration: none; border-bottom: 1px solid var(--border-on-alt); }
+  .m-actions { display: grid; gap: var(--s-3); margin-top: var(--s-6); }
+  @media (max-width: 1023px) {
+    .primary { display: none; }
+    .menu-btn { display: inline-flex; }
+  }
+  @media (max-width: 767px) {
+    :root { --header-h: 64px; }
+    .brand img { width: 160px; }
+    .is-small .brand img { width: 150px; }
+    .call-text { display: none; }
+    .call { padding-inline: 0; width: 48px; }
+  }
+  @media (min-width: 1024px) { .mobile-menu { display: none !important; } }
+</style>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const sentinel = document.getElementById('top-sentinel')!;
+  new IntersectionObserver(([e]) => header.classList.toggle('is-small', !e.isIntersecting), { threshold: 0 }).observe(sentinel);
+
+  const btn = document.getElementById('menu-btn') as HTMLButtonElement;
+  const menu = document.getElementById('mobile-menu')!;
+  const focusables = () => [btn, ...menu.querySelectorAll<HTMLElement>('a')];
+  function setOpen(open: boolean) {
+    btn.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+    if (open) menu.querySelector<HTMLElement>('a')?.focus();
+    else btn.focus();
+  }
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  header.addEventListener('keydown', (e) => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') { setOpen(false); return; }
+    if (e.key === 'Tab') {
+      const f = focusables();
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }));
+</script>

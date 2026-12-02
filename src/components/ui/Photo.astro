@@ -1,0 +1,20 @@
+---
+import { Picture } from 'astro:assets';
+import { photos, type PhotoKey } from '../../config/photos';
+const {
+  name, ratio = 'r-45', sizes = '(min-width: 1024px) 40vw, 90vw', widths = [480, 800, 1200], priority = false, class: cls = '', hover = false,
+} = Astro.props as { name: PhotoKey; ratio?: string; sizes?: string; widths?: number[]; priority?: boolean; class?: string; hover?: boolean };
+const ph = photos[name];
+---
+<div class:list={['photo', ratio, cls, { 'photo-hover': hover }]}>
+  <Picture
+    src={ph.src}
+    alt={ph.alt}
+    formats={['avif']} fallbackFormat="webp"
+    widths={widths}
+    sizes={sizes}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    decoding={priority ? 'sync' : 'async'}
+  />
+</div>

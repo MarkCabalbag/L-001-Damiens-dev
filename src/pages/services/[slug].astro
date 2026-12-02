@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/ui/Photo.astro';
+import Button from '../../components/ui/Button.astro';
+import EnquiryForm from '../../components/sections/EnquiryForm.astro';
+import FinalCta from '../../components/sections/FinalCta.astro';
+import { services, business } from '../../config/client';
+import type { PhotoKey } from '../../config/photos';
+
+export function getStaticPaths() {
+  return services.map((s, i) => ({ params: { slug: s.slug }, props: { s, i } }));
+}
+const { s } = Astro.props;
+const others = services.filter((x) => x.slug !== s.slug).slice(0, 4);
+---
+<BaseLayout title={s.title} description={s.meta} path={`/services/${s.slug}/`} hasForm>
+  <PageHero h1={s.h1} lede={s.blurb} crumbs={[{ label: 'Services', href: '/services/' }, { label: s.name }]} />
+
+  <section class="intro section on-light">
+    <div class="wrap split">
+      <div class="text">
+        <p class="lead">{s.lead}</p>
+        {s.steps && (
+          <div class="steps">
+            <h2>How it works</h2>
+            <ol>{s.steps.map((st) => (<li>{st}</li>))}</ol>
+          </div>
+        )}
+      </div>
+      <div class="pics">
+        <Photo name={s.photo as PhotoKey} ratio="r-45" sizes="(min-width: 1024px) 36vw, 90vw" priority />
+      </div>
+    </div>
+  </section>
+
+  <section class="facts section on-alt">
+    <div class="wrap factgrid">
+      {s.facts.map((f) => (
+        <div class="fact">
+          <h2>{f.heading}</h2>
+          <ul>{f.items.map((it) => (<li>{it}</li>))}</ul>
+        </div>
+      ))}
+      {s.photo2 && (
+        <div class="fact-photo"><Photo name={s.photo2 as PhotoKey} ratio="r-45" sizes="(min-width: 1024px) 28vw, 90vw" /></div>
+      )}
+    </div>
+  </section>
+
+  {s.faqs && s.faqs.length > 0 && (
+    <section class="faqs section on-light">
+      <div class="wrap faqwrap">
+        <h2>Common questions</h2>
+        <div class="faqlist">
+          {s.faqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="more section on-light">
+    <div class="wrap">
+      <h2>Other services</h2>
+      <ul class="morelist">
+        {others.map((o) => (<li><a class="link" href={`/services/${o.slug}/`}>{o.name}</a></li>))}
+        <li><a class="link" href="/services/">All services</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <EnquiryForm heading={`Need ${s.name.toLowerCase()}?`} service={s.name} />
+  <FinalCta />
+</BaseLayout>
+
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-16); align-items: start; }
+  .lead { font-size: var(--step-1); line-height: 1.5; max-width: 52ch; margin-bottom: var(--s-12); }
+  .steps h2 { font-size: var(--step-3); margin-bottom: var(--s-6); }
+  .steps ol { counter-reset: st; display: grid; gap: 0; border-top: var(--rule) solid var(--color-text); }
+  .steps li { counter-increment: st; display: grid; grid-template-columns: 48px 1fr; gap: var(--s-4); padding: var(--s-4) 0; border-bottom: var(--rule-fine) solid var(--color-text); }
+  .steps li::before { content: counter(st, decimal-leading-zero); font-family: var(--font-heading); font-weight: 700; font-size: var(--step-1); color: var(--color-cta); font-variant-numeric: tabular-nums; }
+  .factgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-12); align-items: start; }
+  .fact h2 { font-size: var(--step-3); border-top: var(--rule) solid var(--color-brand); padding-top: var(--s-4); margin-bottom: var(--s-6); }
+  .fact li { padding: var(--s-3) 0; border-bottom: 1px solid var(--border-on-alt); }
+  .faqwrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s-16); }
+  .faqwrap h2 { font-size: var(--step-4); }
+  details { border-top: var(--rule-fine) solid var(--color-text); padding: var(--s-4) 0; }
+  details:last-child { border-bottom: var(--rule-fine) solid var(--color-text); }
+  summary { cursor: pointer; font-family: var(--font-heading); text-transform: uppercase; font-weight: 700; font-size: var(--step-1); list-style: none; display: flex; justify-content: space-between; gap: var(--s-4); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.4em; line-height: 1; color: var(--color-cta); }
+  details[open] summary::after { content: '\2212'; }
+  details p { margin: var(--s-3) 0 0; color: var(--color-muted); }
+  .more { padding-block: var(--s-16); border-top: 1px solid var(--color-border); }
+  .more h2 { font-size: var(--step-2); margin-bottom: var(--s-6); }
+  .morelist { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-8); }
+  @media (max-width: 1023px) {
+    .factgrid { grid-template-columns: 1fr 1fr; }
+    .fact-photo { grid-column: 1 / -1; max-width: 420px; }
+  }
+  @media (max-width: 899px) {
+    .split, .faqwrap { grid-template-columns: 1fr; gap: var(--s-12); }
+    .pics { order: -1; max-width: 520px; }
+  }
+  @media (max-width: 639px) { .factgrid { grid-template-columns: 1fr; } }
+</style>

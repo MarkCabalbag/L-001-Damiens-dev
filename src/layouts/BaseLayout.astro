@@ -1,0 +1,69 @@
+---
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-600.css';
+import headingFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import { business, hours, openingHoursSchema } from '../config/client';
+import { LAUNCHED, siteUrl } from '../config/site';
+
+const { title, description, path = '/', hideMobileBar = false, hasForm = false } = Astro.props as {
+  title: string; description: string; path?: string; hideMobileBar?: boolean; hasForm?: boolean;
+};
+const fullTitle = `${title} | ${business.name}`;
+const canonical = siteUrl ? `${siteUrl}${path}` : undefined;
+const ogImage = siteUrl ? `${siteUrl}/share.png` : '/share.png';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Plumber',
+  name: business.name,
+  legalName: business.legalName,
+  telephone: business.phone.tel,
+  email: business.email,
+  areaServed: business.areaServed.map((a) => ({ '@type': 'AdministrativeArea', name: a })),
+  openingHours: openingHoursSchema,
+  address: { '@type': 'PostalAddress', addressLocality: business.locality, addressRegion: business.region, postalCode: business.postcode, addressCountry: 'AU' },
+  sameAs: [business.social.facebook, business.social.googleMaps, business.social.yellowPages],
+  ...(siteUrl ? { url: siteUrl, logo: `${siteUrl}/logo.png` } : {}),
+};
+---
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {!LAUNCHED && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#272222" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="en_AU" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    {!hideMobileBar && <MobileBar hasForm={hasForm} />}
+    <script>
+      import '../scripts/motion.ts';
+    </script>
+  </body>
+</html>

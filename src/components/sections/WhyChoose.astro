@@ -1,0 +1,57 @@
+---
+import Photo from '../ui/Photo.astro';
+import { whyChoose } from '../../config/client';
+---
+<section class="why section on-alt" id="why-choose-us" data-scene="sc8" aria-labelledby="why-h">
+  <div class="wrap">
+    <header class="head">
+      <p class="kicker">Why choose us</p>
+      <h2 id="why-h">What you get when you call us</h2>
+    </header>
+    <div class="track">
+      <svg class="pipe" viewBox="0 0 24 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="pipe-base" d="M12 0 V1000" pathLength="1" />
+        <path class="pipe-draw" d="M12 0 V1000" pathLength="1" />
+      </svg>
+      <ol class="points">
+        {whyChoose.map((w, i) => (
+          <li class="point" data-point>
+            <span class="joint" aria-hidden="true"></span>
+            <div class="text">
+              <span class="n tnum" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{w.title}</h3>
+              <p>{w.text}</p>
+            </div>
+            <Photo name={w.photo as any} ratio="r-32" sizes="(min-width: 1024px) 36vw, 80vw" widths={[480, 720, 1000]} />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .head { margin-bottom: var(--s-16); max-width: 28ch; }
+  .track { position: relative; padding-left: 56px; }
+  .pipe { position: absolute; left: 0; top: 0; width: 24px; height: 100%; overflow: visible; }
+  .pipe path { fill: none; stroke-width: 6; stroke-linecap: butt; }
+  .pipe-base { stroke: var(--border-on-alt); }
+  .pipe-draw { stroke: var(--color-accent); stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .points { display: grid; gap: var(--s-24); }
+  .point { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-12); align-items: center; }
+  .joint { position: absolute; left: -56px; top: 6px; width: 24px; height: 24px; background: var(--color-accent); border: 6px solid var(--color-accent); transition: border-color var(--dur-base), background-color var(--dur-base); }
+  :global(.sc8-active) .joint { background: var(--color-bg-alt); border-color: var(--border-on-alt); }
+  :global(.sc8-active) .point.is-reached .joint { border-color: var(--color-accent); background: var(--color-accent); }
+  .n { font-family: var(--font-heading); font-weight: 700; font-size: var(--step-2); color: var(--color-accent); display: block; margin-bottom: var(--s-3); }
+  h3 { font-size: var(--step-3); margin-bottom: var(--s-4); }
+  .text p { color: var(--on-alt-muted); margin: 0; }
+  .point:nth-child(even) .text { order: 2; }
+  @media (max-width: 899px) {
+    .track { padding-left: 36px; }
+    .joint { left: -36px; top: 4px; }
+    .point { grid-template-columns: 1fr; gap: var(--s-6); }
+    .point:nth-child(even) .text { order: 0; }
+    .points { gap: var(--s-16); }
+    .point > :global(.photo) { order: -1; }
+  }
+</style>

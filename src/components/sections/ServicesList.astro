@@ -1,0 +1,57 @@
+---
+import Icon from '../ui/Icon.astro';
+import Button from '../ui/Button.astro';
+import { services, business } from '../../config/client';
+const { heading = 'Nine plumbing services for homes and businesses', intro = 'Pick a service to see what is involved.', headingLevel = 2 } = Astro.props as { heading?: string; intro?: string; headingLevel?: 1 | 2 };
+const H = `h${headingLevel}` as 'h1' | 'h2';
+---
+<section class="services section on-light" id="services" aria-labelledby="services-h">
+  <div class="wrap">
+    <header class="head">
+      <H id="services-h">{heading}</H>
+      <p class="lede">{intro}</p>
+    </header>
+    <ol class="list">
+      {services.map((s, i) => (
+        <li>
+          <a href={`/services/${s.slug}/`}>
+            <span class="num tnum" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="body">
+              <span class="name">{s.name}</span>
+              <span class="blurb">{s.blurb}</span>
+            </span>
+            <Icon name="arrow" size={24} class="go" />
+          </a>
+        </li>
+      ))}
+      <li class="call-cell">
+        <p class="name">Not sure what you need?</p>
+        <p class="blurb">Describe the problem over the phone and we will point you the right way.</p>
+        <Button href={`tel:${business.phone.tel}`} icon="phone">Call {business.phone.display}</Button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .head { display: grid; grid-template-columns: 5fr 4fr; gap: var(--s-12); align-items: end; margin-bottom: var(--s-16); }
+  .head .lede { margin: 0 0 6px; }
+  .list { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-16); counter-reset: s; border-top: var(--rule) solid var(--color-text); }
+  .list > li { border-bottom: var(--rule-fine) solid var(--color-text); }
+  a { display: grid; grid-template-columns: 56px 1fr 28px; gap: var(--s-4); align-items: start; padding: var(--s-6) 0; text-decoration: none; transition: padding var(--dur-base) var(--ease-out), background-color var(--dur-base); }
+  a:hover { padding-left: var(--s-3); }
+  a:hover .name { color: var(--color-cta); }
+  .num { font-family: var(--font-heading); font-weight: 700; font-size: var(--step-2); color: var(--color-cta); line-height: 1.05; }
+  .body { display: grid; gap: var(--s-2); }
+  .name { font-family: var(--font-heading); font-weight: 700; text-transform: uppercase; font-size: var(--step-2); line-height: 1.05; transition: color var(--dur-fast); margin: 0; }
+  .blurb { color: var(--color-muted); max-width: 44ch; margin: 0; }
+  .go { margin-top: 4px; transition: transform var(--dur-base) var(--ease-out); }
+  a:hover .go { transform: translateX(4px); }
+  .call-cell { padding: var(--s-6) 0; display: grid; gap: var(--s-3); align-content: start; justify-items: start; }
+  .call-cell .btn { margin-top: var(--s-3); }
+  @media (max-width: 899px) {
+    .head { grid-template-columns: 1fr; gap: var(--s-4); margin-bottom: var(--s-12); }
+    .list { grid-template-columns: 1fr; }
+    a { grid-template-columns: 44px 1fr 24px; }
+  }
+</style>

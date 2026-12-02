@@ -1,0 +1,21 @@
+---
+import { trust } from '../../config/client';
+---
+<section class="trust on-light" aria-label="About the business at a glance">
+  <ul class="wrap row">
+    {trust.map((t) => (
+      <li><strong class="tnum">{t.label}</strong><span>{t.sub}</span></li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .trust { background: var(--color-surface); border-block: var(--rule) solid var(--color-text); }
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); }
+  li { padding: var(--s-6) var(--s-6); border-left: var(--rule-fine) solid var(--color-border); display: grid; gap: 2px; align-content: start; }
+  li:first-child { border-left: 0; padding-left: 0; }
+  strong { font-family: var(--font-heading); text-transform: uppercase; font-size: var(--step-2); line-height: 1.05; letter-spacing: -0.005em; }
+  span { color: var(--color-muted); font-size: var(--step--1); line-height: 1.35; }
+  @media (max-width: 1023px) { .row { grid-template-columns: repeat(2, 1fr); } li:nth-child(odd) { border-left: 0; padding-left: 0; } li { border-top: var(--rule-fine) solid var(--color-border); } li:nth-child(-n+2) { border-top: 0; } }
+  @media (max-width: 479px) { li { padding: var(--s-4) var(--s-3); } strong { font-size: var(--step-1); } }
+</style>

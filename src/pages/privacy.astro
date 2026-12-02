@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { business } from '../config/client';
+---
+<BaseLayout title="Privacy Policy" description="How Damien's Plumbing uses the details you send through this website." path="/privacy/">
+  <PageHero h1="Privacy policy" crumbs={[{ label: 'Privacy' }]} actions={false} />
+  <section class="section on-light">
+    <div class="wrap prose">
+      <h2>What we collect</h2>
+      <p>If you use the quote request form, we receive the details you type in: your name, phone number, email address, suburb, the service you need, your message and your best time to contact.</p>
+      <h2>How we use it</h2>
+      <p>We use these details to reply to your enquiry and to quote or carry out the work you ask for. Form submissions reach us by email.</p>
+      <h2>Cookies and tracking</h2>
+      <p>This website does not use analytics, advertising or tracking cookies.</p>
+      <h2>Your details</h2>
+      <p>To ask what we hold about you, or to have it removed, call <a href={`tel:${business.phone.tel}`}>{business.phone.display}</a> or email <a href={`mailto:${business.email}`}>{business.email}</a>.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prose { max-width: 760px; margin-inline: 0; }
+  .prose h2 { font-size: var(--step-2); border-top: var(--rule) solid var(--color-text); padding-top: var(--s-4); margin: var(--s-12) 0 var(--s-4); }
+  .prose h2:first-child { margin-top: 0; }
+  .prose a { font-weight: 600; }
+  @media (min-width: 1100px) { .prose { margin-left: calc((100% - var(--wrap)) / 2); } }
+</style>

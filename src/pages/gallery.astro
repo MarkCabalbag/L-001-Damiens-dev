@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Photo from '../components/ui/Photo.astro';
+import FinalCta from '../components/sections/FinalCta.astro';
+import { galleryKeys } from '../config/photos';
+---
+<BaseLayout
+  title="Job Photos, Brisbane and Moreton Bay Plumbing"
+  description="Photos from Damien's Plumbing jobs: trenches, valves, drains, commercial kitchens and hot water units."
+  path="/gallery/"
+>
+  <PageHero h1="Job photos" lede="Photos from our own jobs." crumbs={[{ label: 'Gallery' }]} actions={false} />
+  <section class="section on-light">
+    <div class="wrap">
+      <ul class="grid">
+        {galleryKeys.map((k, i) => (
+          <li><Photo name={k} ratio="r-45" sizes="(min-width: 1024px) 24vw, (min-width: 640px) 45vw, 90vw" hover priority={i < 4} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <FinalCta />
+</BaseLayout>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-6); }
+  @media (max-width: 1023px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 719px) { .grid { grid-template-columns: repeat(2, 1fr); gap: var(--s-3); } }
+</style>

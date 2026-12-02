@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+import Photo from '../components/ui/Photo.astro';
+import FinalCta from '../components/sections/FinalCta.astro';
+import { business } from '../config/client';
+---
+<BaseLayout
+  title="Plumber Service Areas, Brisbane and Moreton Bay"
+  description="Damien's Plumbing is based in Clontarf and works across Brisbane and Moreton Bay for homes and businesses. Call 07 3283 5689."
+  path="/service-areas/"
+>
+  <PageHero h1="Plumbing across Brisbane and Moreton Bay" crumbs={[{ label: 'Service areas' }]} actions={false} />
+  <section class="section on-light">
+    <div class="wrap split">
+      <div>
+        <p class="lead">Damien's Plumbing is based in the Moreton Bay region and works in both Brisbane and Moreton Bay suburbs, for homes and businesses.</p>
+        <p>If you are not sure we cover your area, ring {business.phone.display} and ask.</p>
+        <div class="ctas">
+          <Button href={`tel:${business.phone.tel}`} icon="phone">Call {business.phone.display}</Button>
+          <a class="link" href={business.social.googleMaps} rel="noopener">Google Maps listing</a>
+        </div>
+      </div>
+      <Photo name="downpipe" ratio="r-32" sizes="(min-width: 1024px) 40vw, 90vw" priority />
+    </div>
+  </section>
+  <FinalCta />
+</BaseLayout>
+
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--s-16); align-items: center; }
+  .lead { font-family: var(--font-heading); text-transform: uppercase; font-weight: 700; font-size: var(--step-3); line-height: 1.1; max-width: 22ch; margin-bottom: var(--s-6); }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--s-8); align-items: center; margin-top: var(--s-8); }
+  @media (max-width: 899px) { .split { grid-template-columns: 1fr; } }
+</style>

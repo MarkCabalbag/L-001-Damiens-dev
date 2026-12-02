@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import TrustBar from '../components/sections/TrustBar.astro';
+import ServicesList from '../components/sections/ServicesList.astro';
+import WhyChoose from '../components/sections/WhyChoose.astro';
+import AboutStatement from '../components/sections/AboutStatement.astro';
+import GalleryTrack from '../components/sections/GalleryTrack.astro';
+import Reviews from '../components/sections/Reviews.astro';
+import Areas from '../components/sections/Areas.astro';
+import EnquiryForm from '../components/sections/EnquiryForm.astro';
+import FinalCta from '../components/sections/FinalCta.astro';
+---
+<BaseLayout
+  title="Plumber in Brisbane and Moreton Bay"
+  description="Family-owned plumbers for Brisbane and Moreton Bay homes and businesses. Repairs, blocked drains, leaks, hot water. Call 07 3283 5689."
+  path="/"
+  hasForm
+>
+  <Hero />
+  <TrustBar />
+  <ServicesList />
+  <WhyChoose />
+  <AboutStatement />
+  <GalleryTrack />
+  <Reviews />
+  <Areas />
+  <EnquiryForm />
+  <FinalCta />
+</BaseLayout>

@@ -1,0 +1,133 @@
+---
+import Icon from '../ui/Icon.astro';
+import { business, formFields } from '../../config/client';
+import { LAUNCHED, WEB3FORMS_KEY } from '../../config/site';
+const { heading = 'Request a quote', service = '', h = 2 } = Astro.props as { heading?: string; service?: string; h?: 1 | 2 };
+const H = `h${h}` as 'h1' | 'h2';
+---
+<section class="quote section on-light" id="quote" aria-labelledby="quote-h">
+  <div class="wrap grid">
+    <div class="side">
+      <H id="quote-h">{heading}</H>
+      <p class="lede">Tell us what is wrong and we will get back to you. Or just ring.</p>
+      <a class="phone tnum" href={`tel:${business.phone.tel}`}><Icon name="phone" size={28} />{business.phone.display}</a>
+      <p class="small tnum">Other number: <a href={`tel:${business.phoneOther.tel}`}>{business.phoneOther.display}</a></p>
+      <p class="small">Email: <a href={`mailto:${business.email}`}>{business.email}</a></p>
+    </div>
+    <form
+      id="enquiry-form"
+      class="form"
+      novalidate
+      data-launched={LAUNCHED ? 'yes' : 'no'}
+      data-key={LAUNCHED ? WEB3FORMS_KEY : ''}
+      data-to={business.email}
+    >
+      <div class="row">
+        <div class="field"><label for="f-name">Name</label><input id="f-name" name="Name" autocomplete="name" required /></div>
+        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="Phone" type="tel" autocomplete="tel" inputmode="tel" required /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="Email" type="email" autocomplete="email" required /></div>
+        <div class="field"><label for="f-suburb">Suburb</label><input id="f-suburb" name="Suburb" autocomplete="address-level2" /></div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="f-service">Service needed</label>
+          <select id="f-service" name="Service needed">
+            <option value="">Choose a service</option>
+            {formFields.services.map((s) => (<option value={s} selected={s === service}>{s}</option>))}
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-time">Best time to contact</label>
+          <select id="f-time" name="Best time to contact">
+            {formFields.times.map((t) => (<option value={t}>{t}</option>))}
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="Message" rows="5"></textarea></div>
+      {LAUNCHED && <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />}
+      <button class="btn btn-primary submit" type="submit">Send my quote request</button>
+      <p class="status" id="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .quote { background: var(--color-bg); }
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-16); align-items: start; }
+  h1, h2 { margin-bottom: var(--s-6); }
+  .lede { margin-bottom: var(--s-8); }
+  .phone { display: inline-flex; align-items: center; gap: var(--s-3); font-family: var(--font-heading); font-weight: 700; font-size: var(--step-4); line-height: 1; text-decoration: none; color: var(--color-cta); margin-bottom: var(--s-6); }
+  .small { margin: 0 0 var(--s-2); color: var(--color-muted); overflow-wrap: anywhere; }
+  .small a { color: var(--color-text); font-weight: 600; }
+  .form { background: var(--color-surface); padding: clamp(20px, 3vw, 40px); border-top: var(--rule) solid var(--color-text); display: grid; gap: var(--s-6); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6); }
+  .field { display: grid; gap: var(--s-2); }
+  label { font-weight: 600; font-size: var(--step--1); letter-spacing: 0.05em; text-transform: uppercase; }
+  input, select, textarea { font: inherit; color: inherit; background: var(--color-bg); border: 2px solid var(--color-border); border-radius: var(--radius); padding: 12px 14px; min-height: 48px; width: 100%; }
+  input:hover, select:hover, textarea:hover { border-color: var(--color-muted); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 0; border-color: var(--color-text); }
+  .field.invalid input, .field.invalid select { border-color: var(--color-cta); }
+  .err { color: var(--color-cta); font-size: var(--step--1); font-weight: 600; }
+  .submit { justify-self: start; }
+  .status { margin: 0; min-height: 1.5em; font-weight: 600; }
+  .status.ok { color: var(--color-text); }
+  .status.bad { color: var(--color-cta); }
+  @media (max-width: 899px) { .grid { grid-template-columns: 1fr; gap: var(--s-12); } }
+  @media (max-width: 599px) { .row { grid-template-columns: 1fr; } .submit { justify-self: stretch; } }
+</style>
+
+<script>
+  const form = document.getElementById('enquiry-form') as HTMLFormElement | null;
+  const status = document.getElementById('form-status')!;
+  if (form) {
+    const launched = form.dataset.launched === 'yes';
+    const required = Array.from(form.querySelectorAll<HTMLInputElement>('[required]'));
+    const clearErr = (f: HTMLElement) => { f.closest('.field')?.classList.remove('invalid'); f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); f.closest('.field')?.querySelector('.err')?.remove(); };
+    required.forEach((el) => el.addEventListener('input', () => clearErr(el)));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.className = 'status'; status.textContent = '';
+      let first: HTMLInputElement | null = null;
+      required.forEach((el) => {
+        clearErr(el);
+        const bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value));
+        if (bad) {
+          const field = el.closest('.field')!;
+          field.classList.add('invalid');
+          el.setAttribute('aria-invalid', 'true');
+          const msg = document.createElement('span');
+          msg.className = 'err'; msg.id = `${el.id}-err`;
+          msg.textContent = el.type === 'email' ? 'Enter a valid email address.' : 'This field is required.';
+          field.appendChild(msg);
+          el.setAttribute('aria-describedby', msg.id);
+          first ||= el;
+        }
+      });
+      if (first) { (first as HTMLInputElement).focus(); return; }
+      const data = new FormData(form);
+      const lines = [...data.entries()].filter(([k]) => k !== 'botcheck').map(([k, v]) => `${k}: ${v}`);
+      if (!launched) {
+        const href = `mailto:${form.dataset.to}?subject=${encodeURIComponent('Enquiry from website')}&body=${encodeURIComponent(lines.join('\n'))}`;
+        window.location.href = href;
+        status.classList.add('ok');
+        status.textContent = 'Your email app has opened. Just press send.';
+        return;
+      }
+      try {
+        data.append('access_key', form.dataset.key || '');
+        data.append('subject', 'Enquiry from website');
+        const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data });
+        const json = await res.json();
+        if (!json.success) throw new Error('fail');
+        form.reset();
+        status.classList.add('ok');
+        status.textContent = 'Thank you. We will get back to you as soon as we can.';
+      } catch {
+        status.classList.add('bad');
+        status.textContent = 'Sorry, that did not send. Please ring us instead.';
+      }
+    });
+  }
+</script>

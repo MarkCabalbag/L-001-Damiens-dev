@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Photo from '../components/ui/Photo.astro';
+import Reviews from '../components/sections/Reviews.astro';
+import FinalCta from '../components/sections/FinalCta.astro';
+import { about, business } from '../config/client';
+---
+<BaseLayout
+  title="About Our Plumbers, Brisbane and Moreton Bay"
+  description="A locally operated, family-owned plumbing business serving Brisbane and Moreton Bay homes and businesses. Call 07 3283 5689."
+  path="/about/"
+>
+  <PageHero h1="A local, family-owned plumbing business" crumbs={[{ label: 'About' }]} />
+
+  <section class="section on-light">
+    <div class="wrap split">
+      <div>
+        <p class="lead">{about.statement}</p>
+        {about.paragraphs.map((p) => (<p>{p}</p>))}
+        <ul class="facts">
+          <li><strong class="tnum">{business.ownerYears}+ years</strong> of the owner's experience</li>
+          <li><strong class="tnum">Since {business.sinceYear}</strong> in business</li>
+          <li><strong>Licensed and insured</strong></li>
+          <li><strong>Member</strong> of the {business.member}</li>
+        </ul>
+      </div>
+      <Photo name="valveCabinet" ratio="r-45" sizes="(min-width: 1024px) 36vw, 90vw" priority />
+    </div>
+  </section>
+
+  <section class="section on-alt offer">
+    <div class="wrap">
+      <h2>What we do</h2>
+      <ul class="offered">
+        {about.offered.map((o) => (<li>{o}</li>))}
+      </ul>
+    </div>
+  </section>
+
+  <Reviews />
+  <FinalCta />
+</BaseLayout>
+
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--s-16); align-items: start; }
+  .lead { font-size: var(--step-2); font-family: var(--font-heading); text-transform: uppercase; font-weight: 700; line-height: 1.12; max-width: 28ch; margin-bottom: var(--s-8); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s-8); margin-top: var(--s-12); border-top: var(--rule) solid var(--color-text); }
+  .facts li { padding: var(--s-4) 0; border-bottom: var(--rule-fine) solid var(--color-text); }
+  .facts strong { font-family: var(--font-heading); text-transform: uppercase; font-size: var(--step-1); display: block; }
+  .offer h2 { margin-bottom: var(--s-12); }
+  .offered { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: var(--s-16); border-top: var(--rule) solid var(--color-brand); }
+  .offered li { padding: var(--s-4) 0; border-bottom: 1px solid var(--border-on-alt); font-size: var(--step-1); }
+  @media (max-width: 899px) { .split { grid-template-columns: 1fr; } .offered { grid-template-columns: 1fr; } }
+  @media (max-width: 479px) { .facts { grid-template-columns: 1fr; } }
+</style>
